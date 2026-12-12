@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kaju's Birthday 🌸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d0d0d;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 55% 45% at 25% 40%, rgba(180,60,100,.28) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 78% 65%, rgba(100,30,60,.22) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 22px;
+      padding: 20px;
+    }
+
+    /* ── Photo ── */
+    .photo-wrap {
+      width: clamp(160px, 32vw, 220px);
+      height: clamp(160px, 32vw, 220px);
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      animation: glow-pulse 2.5s ease-in-out infinite;
+    }
+
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center center;
+      image-orientation: from-image;
+      transform: rotate(270deg) scale(1.35);
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 3px #c9607a,
+          0 0 18px rgba(201,96,122,.8),
+          0 0 45px rgba(201,96,122,.45),
+          0 0 80px rgba(201,96,122,.2);
+      }
+      50% {
+        box-shadow:
+          0 0 0 3px #e8a0bf,
+          0 0 28px rgba(232,160,191,.9),
+          0 0 60px rgba(232,160,191,.5),
+          0 0 100px rgba(232,160,191,.25);
+      }
+    }
+
+    /* ── Name ── */
+    .name {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.2rem, 10vw, 5.5rem);
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 40px rgba(220,120,160,.7), 0 0 80px rgba(220,120,160,.3);
+    }
+
+    /* ── Tagline under name ── */
+    .tagline {
+      font-size: clamp(.6rem, 1.5vw, .74rem);
+      font-weight: 300;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      margin-top: 4px;
+    }
+
+    /* ── Countdown ── */
+    .countdown {
+      display: flex;
+      gap: clamp(10px, 3.5vw, 24px);
+    }
+
+    .box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .num {
+      font-size: clamp(2rem, 7vw, 3.8rem);
+      font-weight: 200;
+      color: #fff;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px;
+      width: clamp(68px, 16vw, 105px);
+      height: clamp(68px, 16vw, 105px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .lbl {
+      font-size: clamp(.52rem, 1.3vw, .66rem);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.32);
+      font-weight: 300;
+    }
+
+    /* ── Date pill ── */
+    .date-pill {
+      font-size: clamp(.6rem, 1.4vw, .72rem);
+      font-weight: 300;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.28);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 100px;
+      padding: 7px 22px;
+    }
+
+    /* ── Birthday mode ── */
+    .bday-msg {
+      display: none;
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      color: #fff;
+      text-shadow: 0 0 40px rgba(220,120,160,.8);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes spin  { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.6; } }  </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="card">
+
+  <!-- Photo -->
+  <div class="photo-wrap">
+    <img src="kaju.jpg" alt="Kaju"/>
+  </div>
+
+  <!-- Name + tagline -->
+  <div>
+    <div class="name">Kaju</div>
+    <div class="tagline">your special day is coming ✦</div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown" id="countdown">
+    <div class="box"><div class="num" id="d">--</div><div class="lbl">Days</div></div>
+    <div class="box"><div class="num" id="h">--</div><div class="lbl">Hours</div></div>
+    <div class="box"><div class="num" id="m">--</div><div class="lbl">Mins</div></div>
+    <div class="box"><div class="num" id="s">--</div><div class="lbl">Secs</div></div>
+  </div>
+
+  <div class="bday-msg" id="bday">🎂 Happy Birthday, Kaju! 🌸</div>
+
+  <div class="date-pill">12 · 01 · 2027</div>
+</div>
+
+<script>
+  /* ── Countdown ── */
+  function tick() {
+    const now  = new Date();
+    let   next = new Date(now.getFullYear(), 0, 12);
+    if (next <= now) next = new Date(now.getFullYear() + 1, 0, 12);
+
+    const diff = next - now;
+    if (diff <= 0) {
+      window.location.href = 'birthday.html';
+      return;
+    }
+
+    const pad    = n => String(n).padStart(2, '0');
+    const totalS = Math.floor(diff / 1000);
+    const totalM = Math.floor(totalS / 60);
+    const totalH = Math.floor(totalM / 60);
+    const totalD = Math.floor(totalH / 24);
+
+    document.getElementById('d').textContent = pad(totalD);
+    document.getElementById('h').textContent = pad(totalH % 24);
+    document.getElementById('m').textContent = pad(totalM % 60);
+    document.getElementById('s').textContent = pad(totalS % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ── Floating petals ── */
+  const canvas = document.getElementById('canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, petals = [];
+  const SYMS  = ['🌸','✿','❀','🌺','💮'];
+  const COUNT = 24;
+
+  function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function make(top) {
+    return {
+      x: rnd(0, W), y: top ? rnd(-60, -10) : rnd(0, H),
+      sz: rnd(13, 22), vy: rnd(.5, 1.3), vx: rnd(-.3, .3),
+      rot: rnd(0, 360), rv: rnd(-1, 1), a: rnd(.3, .65),
+      sym: SYMS[Math.floor(Math.random() * SYMS.length)]
+    };
+  }
+
+  function init() { petals = Array.from({length: COUNT}, () => make(false)); }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of petals) {
+      ctx.save();
+      ctx.globalAlpha = p.a;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.font = p.sz + 'px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.sym, 0, 0);
+      ctx.restore();
+      p.y += p.vy; p.x += p.vx; p.rot += p.rv;
+      if (p.y > H + 40) Object.assign(p, make(true));
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => { resize(); init(); });
+  resize(); init(); loop();
+</script>
+</body>
+</html>
